@@ -1,0 +1,23 @@
+name: Build APK
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o metro_rush_flutter_project.zip -d .
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.0'
+      - name: Create Android scaffolding
+        run: cd metro_rush && flutter create --platforms=android .
+      - name: Get dependencies
+        run: cd metro_rush && flutter pub get
+      - name: Build APK
+        run: cd metro_rush && flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: metro-rush-apk
+          path: metro_rush/build/app/outputs/flutter-apk/app-release.apk
